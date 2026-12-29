@@ -37,6 +37,16 @@ npm install
 npm run start:dev
 ```
 
+## Checks
+
+Pull requests to `main` and `development` run Lint, Prettier, Type, Jest, Secrets, and Gitleaks. Run the same checks locally before pushing:
+
+```bash
+npm run check
+```
+
+`npm run check` runs ESLint, Prettier, TypeScript, Jest, the tracked secret-file scan, and Gitleaks `8.30.1`. The Gitleaks script caches the pinned archive, re-checks its checksum on every run, and scans git history. Do not commit a filled `.env`.
+
 ## Homeserver deploy
 
 On the homeserver the app joins the shared `infra` network and uses the existing Postgres and Redis containers. It does not publish host ports.
