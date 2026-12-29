@@ -47,20 +47,40 @@ npm run check
 
 `npm run check` runs ESLint, Prettier, TypeScript, Jest, the tracked secret-file scan, and Gitleaks `8.30.1`. The Gitleaks script caches the pinned archive, re-checks its checksum on every run, and scans git history. Do not commit a filled `.env`.
 
-## Homeserver deploy
+## Homeserver stacks
 
-On the homeserver the app joins the shared `infra` network and uses the existing Postgres and Redis containers. It does not publish host ports.
+The homeserver runs two separate stacks. Public traffic never reaches the test stack.
 
-```bash
-docker compose -f docker-compose.deploy.yml up -d --build
-```
+Secrets are managed in Portainer. Do not commit a filled `.env`. Compose fails if a required Portainer variable is missing.
 
-Caddy serves the API at `/shopping-api/`:
+### Test stack
+
+Portainer stack name: `shopping-api-test`.
+
+This stack uses [`docker-compose.deploy.yml`](docker-compose.deploy.yml). It joins the shared `infra` network and uses the existing Postgres and Redis containers. It does not publish host ports.
+
+Caddy serves the test API on LAN/Tailscale at `/shopping-api/`:
 
 - Health: http://100.81.14.101/shopping-api/health
 - Swagger: http://100.81.14.101/shopping-api/api
 
-Homeserver `.env` must point `DB_HOST` at `postgres` and `REDIS_HOST` at `redis`, with the `shopping_api` database credentials.
+Set `SWAGGER_SERVER_URL=http://100.81.14.101/shopping-api` in the test stack.
+
+### Public stack
+
+Portainer stack name: `shopping-api-public`.
+
+This stack uses [`docker-compose.public.yml`](docker-compose.public.yml). It has its own network, Postgres, Redis, production API, and Caddy proxy. Postgres and Redis are not published on the host.
+
+The public hostname is a placeholder until a real domain exists: `https://shopping-api.example.com`. Set `SWAGGER_SERVER_URL` to that public URL. Start the Cloudflare Tunnel profile only after `TUNNEL_TOKEN` is set in Portainer:
+
+```bash
+docker compose -f docker-compose.public.yml --profile tunnel up -d
+```
+
+Public deploys use [`scripts/deploy-public.sh`](scripts/deploy-public.sh). The script builds a new API container, waits for `/health`, switches the proxy, and only then replaces the main container. If the new container is unhealthy, the live public API stays up.
+
+Public and test stacks must use different `JWT_SECRET`, database passwords, and Redis passwords.
 
 ## Status
 

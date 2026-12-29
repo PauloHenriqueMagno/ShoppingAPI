@@ -32,7 +32,9 @@ async function bootstrap() {
   );
 
   // Configuração do Swagger
-  const config = getSwaggerConfig();
+  const config = getSwaggerConfig(
+    configService.get('swagger.serverUrl') || 'http://localhost:3000',
+  );
 
   const document = SwaggerModule.createDocument(app, config);
 

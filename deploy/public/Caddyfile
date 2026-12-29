@@ -1,0 +1,5 @@
+# Public stack proxy. Cloudflare Tunnel sends traffic here.
+# The deploy script rewrites the upstream while replacing the API container.
+:80 {
+	reverse_proxy shopping-api-public:3000
+}

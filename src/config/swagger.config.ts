@@ -1,11 +1,11 @@
 import { DocumentBuilder } from '@nestjs/swagger';
 
-export const getSwaggerConfig = () => {
+export const getSwaggerConfig = (serverUrl = 'http://localhost:3000') => {
   return new DocumentBuilder()
     .setTitle('Shopping API')
     .setDescription('API for the shopping app')
     .setVersion('1.0')
-    .addServer('http://localhost:3000', 'Development')
+    .addServer(serverUrl, 'Current')
     .addBearerAuth(
       {
         type: 'http',
