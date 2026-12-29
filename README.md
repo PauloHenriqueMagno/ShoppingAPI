@@ -15,6 +15,11 @@ Main configuration also loads JWT, throttle, Redis, cache, frontend, and Sentry 
 
 ```bash
 cp .env.example .env
+```
+
+Fill `.env` with real secrets before starting anything. Set `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, and `JWT_SECRET`. Local Compose reads the Postgres user, password, and database from those values and fails if they are unset.
+
+```bash
 docker compose up --build
 ```
 
@@ -25,7 +30,7 @@ Inside Compose the app uses `DB_HOST=postgres`. On the host, `.env` keeps `DB_HO
 
 ## Run on the host
 
-Start Postgres first (`docker compose up postgres`), then:
+Fill `.env` first, start Postgres (`docker compose up postgres`), then:
 
 ```bash
 npm install
