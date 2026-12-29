@@ -1,8 +1,31 @@
 import { ConfigService } from '@nestjs/config';
 
+const DEFAULT_CORS_ORIGINS = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://localhost:3003',
+];
+
+export const parseCorsOrigin = (rawOrigin: string | undefined): string | string[] => {
+  const raw = rawOrigin?.trim();
+
+  if (!raw) {
+    return DEFAULT_CORS_ORIGINS;
+  }
+
+  if (raw === '*') {
+    return '*';
+  }
+
+  return raw
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean);
+};
+
 export const getCorsConfig = (configService: ConfigService) => {
-  const configured = configService.get('cors.origin');
-  // CORS_ORIGIN="*" com credentials: true aceitaria qualquer site e exporia respostas autenticadas.
+  const configured = parseCorsOrigin(configService.get<string>('cors.origin'));
+  // CORS_ORIGIN="*" with credentials: true would accept any site and expose authenticated responses.
   const allowAll = configured === '*' || (Array.isArray(configured) && configured.includes('*'));
 
   if (allowAll) {

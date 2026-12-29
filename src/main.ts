@@ -8,21 +8,21 @@ import { getSwaggerConfig } from './config/swagger.config';
 import { assertRequiredEnv } from './config/required-env';
 
 async function bootstrap() {
-  // Falha cedo se faltar DB_HOST, DB_USERNAME, DB_PASSWORD, DB_DATABASE ou JWT_SECRET.
+  // Fail early if DB_HOST, DB_USERNAME, DB_PASSWORD, DB_DATABASE, or JWT_SECRET is missing.
   assertRequiredEnv();
 
   const app = await NestFactory.create(AppModule);
 
-  // O Ingress encaminha o IP original em X-Forwarded-For.
+  // The ingress forwards the original client IP in X-Forwarded-For.
   app.getHttpAdapter().getInstance().set('trust proxy', true);
 
   const configService = app.get(ConfigService);
 
-  // Configuração de CORS
+  // CORS
   const corsConfig = getCorsConfig(configService);
   app.enableCors(corsConfig);
 
-  // Configuração de validação global
+  // Global validation
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -31,14 +31,14 @@ async function bootstrap() {
     }),
   );
 
-  // Configuração do Swagger
+  // Swagger
   const config = getSwaggerConfig(
     configService.get('swagger.serverUrl') || 'http://localhost:3000',
   );
 
   const document = SwaggerModule.createDocument(app, config);
 
-  // Swagger — /api
+  // Swagger UI is served at /api.
   SwaggerModule.setup('api', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
@@ -51,7 +51,7 @@ async function bootstrap() {
   const port = configService.get('port') || 3000;
   await app.listen(port);
 
-  console.log(`🚀 Application is running on: http://localhost:${port}`);
-  console.log(`📚 Swagger: http://localhost:${port}/api`);
+  console.log(`Application is running on: http://localhost:${port}`);
+  console.log(`Swagger: http://localhost:${port}/api`);
 }
 bootstrap();

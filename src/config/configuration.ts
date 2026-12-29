@@ -1,8 +1,6 @@
-import { assertRequiredEnv, requireEnv } from './required-env';
+import { requireEnv } from './required-env';
 
 export const configuration = () => {
-  assertRequiredEnv();
-
   return {
     port: parseInt(process.env.APP_PORT, 10) || 3000,
     environment: process.env.APP_ENV || 'development',
@@ -37,26 +35,12 @@ export const configuration = () => {
     },
 
     cors: {
-      origin: (() => {
-        const raw = process.env.CORS_ORIGIN?.trim();
-
-        if (!raw) {
-          return ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3003'];
-        }
-
-        if (raw === '*') {
-          return '*';
-        }
-
-        return raw
-          .split(',')
-          .map(origin => origin.trim())
-          .filter(Boolean);
-      })(),
+      // Raw CORS_ORIGIN. getCorsConfig parses and validates it.
+      origin: process.env.CORS_ORIGIN,
     },
 
     cache: {
-      ttl: parseInt(process.env.CACHE_TTL, 10) || 300, // 5 minutos padrão
+      ttl: parseInt(process.env.CACHE_TTL, 10) || 300, // default 5 minutes
     },
 
     redis: {

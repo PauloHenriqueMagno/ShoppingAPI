@@ -1,21 +1,9 @@
-import { DataSource, DataSourceOptions } from 'typeorm';
-import { assertRequiredEnv, requireEnv } from '../config/required-env';
+import { DataSource } from 'typeorm';
+import { configuration } from '../config/configuration';
+import { toTypeOrmOptions } from './database-options';
 
-assertRequiredEnv();
-
-const dataSourceOptions: DataSourceOptions = {
-  type: (process.env.DB_TYPE as 'postgres') || 'postgres',
-  host: requireEnv('DB_HOST'),
-  port: parseInt(process.env.DB_PORT || '5432', 10),
-  username: requireEnv('DB_USERNAME'),
-  password: requireEnv('DB_PASSWORD'),
-  database: requireEnv('DB_DATABASE'),
-  entities: [],
-  migrations: [],
-  synchronize: false,
-  logging: true,
-  ssl: false,
-};
+// CLI DataSource uses the same database mapping as the Nest runtime.
+const dataSourceOptions = toTypeOrmOptions(configuration().database);
 
 export const dataSource = new DataSource(dataSourceOptions);
 

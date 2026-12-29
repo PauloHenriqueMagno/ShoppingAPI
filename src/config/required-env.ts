@@ -14,7 +14,8 @@ export type RequiredEnvVar = (typeof REQUIRED_ENV_VARS)[number];
 let envFilesLoaded = false;
 
 // ConfigModule loads these files during NestFactory.create. Required-env runs
-// before that, so the same files are applied here without overriding process.env.
+// before that, so the same files are applied here. A present process.env value
+// is kept. An empty value is treated as missing and can be filled from .env.
 const loadEnvFiles = (): void => {
   if (envFilesLoaded) {
     return;
