@@ -5,8 +5,12 @@ import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { getCorsConfig } from './config/cors.config';
 import { getSwaggerConfig } from './config/swagger.config';
+import { assertRequiredEnv } from './config/required-env';
 
 async function bootstrap() {
+  // Falha cedo se faltar DB_HOST, DB_USERNAME, DB_PASSWORD, DB_DATABASE ou JWT_SECRET.
+  assertRequiredEnv();
+
   const app = await NestFactory.create(AppModule);
 
   // O Ingress encaminha o IP original em X-Forwarded-For.

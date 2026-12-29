@@ -1,12 +1,15 @@
 import { DataSource, DataSourceOptions } from 'typeorm';
+import { assertRequiredEnv, requireEnv } from '../config/required-env';
+
+assertRequiredEnv();
 
 const dataSourceOptions: DataSourceOptions = {
-  type: 'postgres',
-  host: process.env.DB_HOST || process.env.DATABASE_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || process.env.DATABASE_PORT || '5432', 10),
-  username: process.env.DB_USERNAME || process.env.DATABASE_USERNAME || 'postgres',
-  password: process.env.DB_PASSWORD || process.env.DATABASE_PASSWORD || 'password',
-  database: process.env.DB_DATABASE || process.env.DATABASE_NAME || 'shopping_api',
+  type: (process.env.DB_TYPE as 'postgres') || 'postgres',
+  host: requireEnv('DB_HOST'),
+  port: parseInt(process.env.DB_PORT || '5432', 10),
+  username: requireEnv('DB_USERNAME'),
+  password: requireEnv('DB_PASSWORD'),
+  database: requireEnv('DB_DATABASE'),
   entities: [],
   migrations: [],
   synchronize: false,

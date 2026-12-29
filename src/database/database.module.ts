@@ -1,13 +1,15 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { configuration } from '@/config';
+import { assertRequiredEnv, configuration } from '@/config';
 
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (_configService: ConfigService) => {
+        assertRequiredEnv();
+
         const config = configuration();
         const { database: dbConfig } = config;
 
