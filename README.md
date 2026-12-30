@@ -1,1 +1,87 @@
 # ShoppingAPI
+
+NestJS API for the shopping app. This first cut exposes a status route and Swagger, and connects to Postgres through TypeORM. There are no shopping features, entities, or migrations yet.
+
+## Stack
+
+- NestJS 10
+- TypeORM + PostgreSQL
+- Swagger at `/api`
+- Docker Compose for local app + Postgres, and a separate deploy file for the homeserver
+
+Main configuration also loads JWT, throttle, Redis, cache, frontend, and Sentry values. Those providers are not wired yet.
+
+## Run locally with Docker
+
+```bash
+cp .env.example .env
+```
+
+Fill `.env` with real secrets before starting anything. Set `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, and `JWT_SECRET`. Local Compose reads the Postgres user, password, and database from those values and fails if they are unset.
+
+```bash
+docker compose up --build
+```
+
+- Health: http://localhost:3000/health
+- Swagger: http://localhost:3000/api
+
+Inside Compose the app uses `DB_HOST=postgres`. On the host, `.env` keeps `DB_HOST=localhost`.
+
+## Run on the host
+
+Fill `.env` first, start Postgres (`docker compose up postgres`), then:
+
+```bash
+npm install
+npm run start:dev
+```
+
+## Checks
+
+Pull requests to `main` and `development` run Lint, Prettier, Type, Jest, Secrets, and Gitleaks. Run the same checks locally before pushing:
+
+```bash
+npm run check
+```
+
+`npm run check` runs ESLint, Prettier, TypeScript, Jest, the tracked secret-file scan, and Gitleaks `8.30.1`. The Gitleaks script caches the pinned archive, re-checks its checksum on every run, and scans git history. Do not commit a filled `.env`.
+
+## Homeserver stacks
+
+The homeserver runs two separate stacks. Public traffic never reaches the test stack.
+
+Secrets are managed in Portainer. Do not commit a filled `.env`. Compose fails if a required Portainer variable is missing.
+
+### Test stack
+
+Portainer stack name: `shopping-api-test`.
+
+This stack uses [`docker-compose.deploy.yml`](docker-compose.deploy.yml). It joins the shared `infra` network and uses the existing Postgres and Redis containers. It does not publish host ports.
+
+Caddy serves the test API on LAN/Tailscale at `/shopping-api/`:
+
+- Health: http://100.81.14.101/shopping-api/health
+- Swagger: http://100.81.14.101/shopping-api/api
+
+Set `SWAGGER_SERVER_URL=http://100.81.14.101/shopping-api` in the test stack.
+
+### Public stack
+
+Portainer stack name: `shopping-api-public`.
+
+This stack uses [`docker-compose.public.yml`](docker-compose.public.yml). It has its own network, Postgres, Redis, production API, and Caddy proxy. Postgres and Redis are not published on the host.
+
+The public hostname is a placeholder until a real domain exists: `https://shopping-api.example.com`. Set `SWAGGER_SERVER_URL` to that public URL. Start the Cloudflare Tunnel profile only after `TUNNEL_TOKEN` is set in Portainer:
+
+```bash
+docker compose -f docker-compose.public.yml --profile tunnel up -d
+```
+
+Public deploys use [`scripts/deploy-public.sh`](scripts/deploy-public.sh). The script builds a new API container, waits for `/health`, switches the proxy, and only then replaces the main container. If the new container is unhealthy, the live public API stays up.
+
+Public and test stacks must use different `JWT_SECRET`, database passwords, and Redis passwords.
+
+## Status
+
+`GET /health` returns `{ status, timestamp, uptime }`.

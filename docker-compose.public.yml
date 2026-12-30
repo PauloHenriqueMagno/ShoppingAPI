@@ -1,0 +1,129 @@
+# Public production stack. Own network, Postgres, and Redis.
+# Secrets come from the Portainer stack. Do not commit a filled .env.
+# Postgres and Redis stay unpublished on the host.
+name: shopping-api-public
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: shopping-api-public-postgres
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:?DB_USERNAME must be set in Portainer}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in Portainer}
+      POSTGRES_DB: ${DB_DATABASE:?DB_DATABASE must be set in Portainer}
+    volumes:
+      - shopping_api_public_pg_data:/var/lib/postgresql/data
+    networks:
+      - public
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: shopping-api-public-redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in Portainer}
+    # Keep the password out of redis-server argv. docker inspect can still show container environment variables.
+    volumes:
+      - shopping_api_public_redis_data:/data
+      - ./deploy/public/redis-entrypoint.sh:/usr/local/bin/redis-entrypoint.sh:ro
+    command: ["redis-entrypoint.sh"]
+    networks:
+      - public
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: shopping-api-public:current
+    container_name: shopping-api-public
+    environment:
+      NODE_ENV: production
+      APP_ENV: production
+      APP_PORT: 3000
+      DB_TYPE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME must be set in Portainer}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in Portainer}
+      DB_DATABASE: ${DB_DATABASE:?DB_DATABASE must be set in Portainer}
+      DB_SYNCHRONIZE: "false"
+      DB_LOGGING: "false"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in Portainer}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in Portainer}
+      CORS_ORIGIN: ${CORS_ORIGIN:?CORS_ORIGIN must be set in Portainer}
+      FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL must be set in Portainer}
+      SWAGGER_SERVER_URL: ${SWAGGER_SERVER_URL:-https://shopping-api.example.com}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    networks:
+      - public
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  proxy:
+    image: caddy:2-alpine
+    container_name: shopping-api-public-proxy
+    volumes:
+      - ./deploy/public/Caddyfile:/etc/caddy/Caddyfile:ro
+      - shopping_api_public_caddy_data:/data
+      - shopping_api_public_caddy_config:/config
+    networks:
+      - public
+    expose:
+      - "80"
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: shopping-api-public-tunnel
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks:
+      - public
+    depends_on:
+      - proxy
+    restart: unless-stopped
+
+networks:
+  public:
+    name: shopping-api-public
+
+volumes:
+  shopping_api_public_pg_data:
+  shopping_api_public_redis_data:
+  shopping_api_public_caddy_data:
+  shopping_api_public_caddy_config:

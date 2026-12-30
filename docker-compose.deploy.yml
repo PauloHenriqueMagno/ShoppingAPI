@@ -1,0 +1,54 @@
+# Test stack for the homeserver. LAN/Tailscale only.
+# Secrets come from Portainer stack env, or from a local gitignored .env via --env-file.
+# This stack joins the shared infra network and must not be published on the public hostname.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: shopping-api
+    volumes:
+      - .:/app
+      - shopping_api_node_modules:/app/node_modules
+    environment:
+      NODE_ENV: development
+      APP_ENV: development
+      APP_PORT: 3000
+      DB_TYPE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME must be set in Portainer or the env file}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in Portainer or the env file}
+      DB_DATABASE: ${DB_DATABASE:?DB_DATABASE must be set in Portainer or the env file}
+      DB_SYNCHRONIZE: "false"
+      DB_LOGGING: ${DB_LOGGING:-true}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in Portainer or the env file}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000,http://localhost:8081}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8081}
+      SWAGGER_SERVER_URL: ${SWAGGER_SERVER_URL:-http://100.81.14.101/shopping-api}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    networks:
+      - infra
+    expose:
+      - "3000"
+    command: npm run start:dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+networks:
+  infra:
+    external: true
+
+volumes:
+  shopping_api_node_modules:
