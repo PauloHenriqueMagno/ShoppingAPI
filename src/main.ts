@@ -8,7 +8,7 @@ import { getSwaggerConfig } from './config/swagger.config';
 import { assertRequiredEnv } from './config/required-env';
 
 async function bootstrap() {
-  // Fail early if DB_HOST, DB_USERNAME, DB_PASSWORD, DB_DATABASE, or JWT_SECRET is missing.
+  // Fail early if DB_HOST, DB_USERNAME, DB_PASSWORD, DB_DATABASE, JWT_SECRET, GOOGLE_CLIENT_IDS, or APPLE_CLIENT_IDS is missing.
   assertRequiredEnv();
 
   const app = await NestFactory.create(AppModule);

@@ -64,6 +64,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in Portainer}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
       JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:?GOOGLE_CLIENT_IDS must be set in Portainer}
+      APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS:?APPLE_CLIENT_IDS must be set in Portainer}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in Portainer}

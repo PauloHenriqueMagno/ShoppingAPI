@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { UserEntity } from '@/users/user.entity';
+import { UserEntity } from '@/modules/user/infra/persistence/entities/user.orm.entity';
 
 export const CurrentUser = createParamDecorator(
   (_data: unknown, context: ExecutionContext): UserEntity => {

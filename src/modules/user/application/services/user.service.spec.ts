@@ -1,16 +1,16 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { UsersService } from './users.service';
-import { UserEntity } from './user.entity';
+import { UserEntity } from '../../infra/persistence/entities/user.orm.entity';
+import { UserService } from './user.service';
 
-describe('UsersService', () => {
+describe('UserService', () => {
   const usersRepository = {
     findOne: jest.fn(),
     save: jest.fn(),
   };
 
-  let service: UsersService;
+  let service: UserService;
 
   const user: UserEntity = {
     id: 'user-1',
@@ -26,12 +26,12 @@ describe('UsersService', () => {
 
     const moduleRef = await Test.createTestingModule({
       providers: [
-        UsersService,
+        UserService,
         { provide: getRepositoryToken(UserEntity), useValue: usersRepository },
       ],
     }).compile();
 
-    service = moduleRef.get(UsersService);
+    service = moduleRef.get(UserService);
   });
 
   it('returns the current user profile', async () => {

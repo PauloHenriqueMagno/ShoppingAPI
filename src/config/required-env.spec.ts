@@ -9,6 +9,8 @@ const REQUIRED_ENV = {
   DB_PASSWORD: 'secret',
   DB_DATABASE: 'shopping_api',
   JWT_SECRET: 'jwt-secret',
+  GOOGLE_CLIENT_IDS: 'google-client-id',
+  APPLE_CLIENT_IDS: 'apple-client-id',
 } as const;
 
 describe('assertRequiredEnv', () => {
@@ -134,7 +136,7 @@ describe('env file loading', () => {
     delete process.env.DB_HOST;
     writeFileSync(
       join(tempDir, '.env'),
-      'DB_HOST=db\t# primary\nDB_PASSWORD=secret\nDB_USERNAME=shopping\nDB_DATABASE=shopping_api\nJWT_SECRET=jwt-secret\n',
+      'DB_HOST=db\t# primary\nDB_PASSWORD=secret\nDB_USERNAME=shopping\nDB_DATABASE=shopping_api\nJWT_SECRET=jwt-secret\nGOOGLE_CLIENT_IDS=google-client-id\nAPPLE_CLIENT_IDS=apple-client-id\n',
     );
 
     expect(() => assertRequiredEnv()).not.toThrow();

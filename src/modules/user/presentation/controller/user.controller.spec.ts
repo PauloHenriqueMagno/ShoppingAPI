@@ -1,12 +1,12 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import * as request from 'supertest';
-import { JwtAuthGuard } from '@/auth/jwt-auth.guard';
-import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
-import { UserEntity } from './user.entity';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { UserEntity } from '../../infra/persistence/entities/user.orm.entity';
+import { UserService } from '../../application/services/user.service';
+import { UserController } from './user.controller';
 
-describe('UsersController', () => {
+describe('UserController', () => {
   let app: INestApplication;
 
   const user: UserEntity = {
@@ -18,7 +18,7 @@ describe('UsersController', () => {
     updatedAt: new Date(),
   };
 
-  const usersService = {
+  const userService = {
     getMe: jest.fn(),
     updateMe: jest.fn(),
   };
@@ -27,8 +27,8 @@ describe('UsersController', () => {
     jest.resetAllMocks();
 
     const moduleFixture = await Test.createTestingModule({
-      controllers: [UsersController],
-      providers: [{ provide: UsersService, useValue: usersService }],
+      controllers: [UserController],
+      providers: [{ provide: UserService, useValue: userService }],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
@@ -57,7 +57,7 @@ describe('UsersController', () => {
   });
 
   it('GET /users/me', async () => {
-    usersService.getMe.mockResolvedValue({
+    userService.getMe.mockResolvedValue({
       id: user.id,
       name: user.name,
       email: user.email,
@@ -73,7 +73,7 @@ describe('UsersController', () => {
   });
 
   it('PATCH /users/me trims and updates the profile', async () => {
-    usersService.updateMe.mockResolvedValue({
+    userService.updateMe.mockResolvedValue({
       id: user.id,
       name: 'Paulo Henrique',
       email: 'paulo@example.com',
@@ -84,7 +84,7 @@ describe('UsersController', () => {
       .send({ name: '  Paulo Henrique  ' })
       .expect(200);
 
-    expect(usersService.updateMe).toHaveBeenCalledWith(user.id, { name: 'Paulo Henrique' });
+    expect(userService.updateMe).toHaveBeenCalledWith(user.id, { name: 'Paulo Henrique' });
     expect(response.body.name).toBe('Paulo Henrique');
   });
 });

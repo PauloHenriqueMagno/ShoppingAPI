@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from '@/database';
 import { configuration } from '@/config';
-import { AuthModule } from './auth/auth.module';
-import { HealthModule } from './health/health.module';
-import { UsersModule } from './users/users.module';
+import { AuthModule } from '@/modules/auth/auth.module';
+import { HealthModule } from '@/modules/health/health.module';
+import { UserModule } from '@/modules/user/user.module';
 
 @Module({
   imports: [
@@ -19,7 +19,7 @@ import { UsersModule } from './users/users.module';
     DatabaseModule,
     HealthModule,
     AuthModule,
-    UsersModule,
+    UserModule,
   ],
 })
 export class AppModule {}
