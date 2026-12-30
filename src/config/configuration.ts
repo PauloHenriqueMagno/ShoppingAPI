@@ -15,7 +15,7 @@ export const configuration = () => {
       synchronize: process.env.DB_SYNCHRONIZE === 'true',
       logging: process.env.DB_LOGGING === 'true',
       entities: [__dirname + '/../**/*.entity{.ts,.js}'],
-      migrations: [__dirname + '/../../migrations/*{.ts,.js}'],
+      migrations: [__dirname + '/../database/migrations/*{.ts,.js}'],
       ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : false,
       autoLoadEntities: true,
       max: 20,
