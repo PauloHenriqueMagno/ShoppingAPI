@@ -1,6 +1,6 @@
 # ShoppingAPI
 
-NestJS API for the shopping app. It exposes health, Swagger, and the signed-in user profile. Google and Apple login land on a later branch.
+NestJS API for the shopping app. It exposes health, Swagger, Google and Apple login, and the signed-in user profile.
 
 ## Stack
 
@@ -17,7 +17,7 @@ JWT is wired for bearer auth. Throttle, Redis, cache, and Sentry values still lo
 cp .env.example .env
 ```
 
-Fill `.env` with real secrets before starting anything. Set `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, and `JWT_SECRET`. Local Compose reads the Postgres user, password, and database from those values and fails if they are unset.
+Fill `.env` with real secrets before starting anything. Set `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, `JWT_SECRET`, `GOOGLE_CLIENT_IDS`, and `APPLE_CLIENT_IDS`. Local Compose reads the Postgres user, password, and database from those values and fails if they are unset.
 
 ```bash
 docker compose up --build
@@ -47,6 +47,18 @@ npm run migration:generate -- MigrationName
 ```
 
 Review the generated file and remove unrelated changes before running it.
+
+## Auth
+
+`POST /auth/google` accepts `{ idToken }`.
+
+`POST /auth/apple` accepts `{ identityToken, name?, email? }`. Apple sends name and email only on the first authorization.
+
+`POST /auth/refresh` and `POST /auth/logout` accept `{ refreshToken }`.
+
+`GET /auth/me` returns the signed-in user.
+
+The first login copies provider name and email when they are present. Later logins keep the stored profile. Google and Apple accounts stay separate even when they share an email.
 
 ## Profile
 
@@ -104,3 +116,5 @@ Public and test stacks must use different `JWT_SECRET`, database passwords, and 
 `GET /health` returns `{ status, timestamp, uptime }`.
 
 `GET /users/me` returns `{ id, name, email }` for the signed-in user.
+
+`POST /auth/google` and `POST /auth/apple` return `{ accessToken, refreshToken, user }`.

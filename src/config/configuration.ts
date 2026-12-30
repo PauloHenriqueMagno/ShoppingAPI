@@ -29,6 +29,20 @@ export const configuration = () => {
       refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
     },
 
+    google: {
+      clientIds: (process.env.GOOGLE_CLIENT_IDS || '')
+        .split(',')
+        .map(value => value.trim())
+        .filter(Boolean),
+    },
+
+    apple: {
+      clientIds: (process.env.APPLE_CLIENT_IDS || '')
+        .split(',')
+        .map(value => value.trim())
+        .filter(Boolean),
+    },
+
     throttle: {
       ttl: parseInt(process.env.THROTTLE_TTL, 10) || 300,
       limit: parseInt(process.env.THROTTLE_LIMIT, 10) || 500,

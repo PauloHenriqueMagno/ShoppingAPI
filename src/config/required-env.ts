@@ -7,6 +7,8 @@ export const REQUIRED_ENV_VARS = [
   'DB_PASSWORD',
   'DB_DATABASE',
   'JWT_SECRET',
+  'GOOGLE_CLIENT_IDS',
+  'APPLE_CLIENT_IDS',
 ] as const;
 
 export type RequiredEnvVar = (typeof REQUIRED_ENV_VARS)[number];
