@@ -22,7 +22,8 @@
       "@/*": ["src/*"],
       "@/test/*": ["test/*"],
       "@/config/*": ["src/config/*"],
-      "@/database/*": ["src/database/*"]
+      "@/database/*": ["src/database/*"],
+      "@/modules/*": ["src/modules/*"]
     }
   }
 }

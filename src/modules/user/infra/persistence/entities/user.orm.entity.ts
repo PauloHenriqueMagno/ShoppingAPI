@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { AuthIdentityEntity } from './auth-identity.entity';
+import { AuthIdentityEntity } from './auth-identity.orm.entity';
 
 @Entity('users')
 export class UserEntity {

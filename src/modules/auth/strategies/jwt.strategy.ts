@@ -4,7 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Repository } from 'typeorm';
-import { UserEntity } from '@/users/user.entity';
+import { UserEntity } from '@/modules/user/infra/persistence/entities/user.orm.entity';
 import { JwtPayload } from './jwt-payload';
 
 @Injectable()

@@ -3,12 +3,12 @@ import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { AuthIdentityEntity } from '@/users/auth-identity.entity';
-import { UserEntity } from '@/users/user.entity';
+import { AuthIdentityEntity } from '@/modules/user/infra/persistence/entities/auth-identity.orm.entity';
+import { UserEntity } from '@/modules/user/infra/persistence/entities/user.orm.entity';
+import { RefreshTokenEntity } from '../domain/entities/refresh-token.orm.entity';
 import { AppleTokenVerifier } from './apple-token.verifier';
 import { AuthService } from './auth.service';
 import { GoogleTokenVerifier } from './google-token.verifier';
-import { RefreshTokenEntity } from './refresh-token.entity';
 
 describe('AuthService', () => {
   const usersRepository = {

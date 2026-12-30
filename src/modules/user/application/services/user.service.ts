@@ -6,12 +6,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
-import { UpdateProfileDto } from './dto/update-profile.dto';
-import { UserResponseDto } from './dto/user-response.dto';
-import { UserEntity } from './user.entity';
+import { UserEntity } from '../../infra/persistence/entities/user.orm.entity';
+import { UpdateProfileDto } from '../../presentation/dto/update-profile.dto';
+import { UserResponseDto } from '../../presentation/dto/user-response.dto';
 
 @Injectable()
-export class UsersService {
+export class UserService {
   constructor(
     @InjectRepository(UserEntity)
     private readonly usersRepository: Repository<UserEntity>,

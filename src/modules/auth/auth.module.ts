@@ -3,15 +3,15 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthIdentityEntity } from '@/users/auth-identity.entity';
-import { UserEntity } from '@/users/user.entity';
-import { AppleTokenVerifier } from './apple-token.verifier';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
-import { GoogleTokenVerifier } from './google-token.verifier';
-import { JwtAuthGuard } from './jwt-auth.guard';
-import { JwtStrategy } from './jwt.strategy';
-import { RefreshTokenEntity } from './refresh-token.entity';
+import { AuthIdentityEntity } from '@/modules/user/infra/persistence/entities/auth-identity.orm.entity';
+import { UserEntity } from '@/modules/user/infra/persistence/entities/user.orm.entity';
+import { AuthController } from './controllers/auth.controller';
+import { RefreshTokenEntity } from './domain/entities/refresh-token.orm.entity';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { AppleTokenVerifier } from './services/apple-token.verifier';
+import { AuthService } from './services/auth.service';
+import { GoogleTokenVerifier } from './services/google-token.verifier';
+import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
   imports: [

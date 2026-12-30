@@ -1,14 +1,14 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { UserResponseDto } from '@/users/dto/user-response.dto';
-import { UserEntity } from '@/users/user.entity';
-import { AuthService } from './auth.service';
-import { CurrentUser } from './current-user.decorator';
-import { AppleLoginDto } from './dto/apple-login.dto';
-import { AuthResponseDto } from './dto/auth-response.dto';
-import { GoogleLoginDto } from './dto/google-login.dto';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
-import { JwtAuthGuard } from './jwt-auth.guard';
+import { UserResponseDto } from '@/modules/user/presentation/dto/user-response.dto';
+import { UserEntity } from '@/modules/user/infra/persistence/entities/user.orm.entity';
+import { CurrentUser } from '../decorators/current-user.decorator';
+import { AppleLoginDto } from '../domain/dto/apple-login.dto';
+import { AuthResponseDto } from '../domain/dto/auth-response.dto';
+import { GoogleLoginDto } from '../domain/dto/google-login.dto';
+import { RefreshTokenDto } from '../domain/dto/refresh-token.dto';
+import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { AuthService } from '../services/auth.service';
 
 @ApiTags('auth')
 @Controller('auth')

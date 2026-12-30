@@ -4,13 +4,16 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AuthIdentityEntity, AuthProvider } from '@/users/auth-identity.entity';
-import { UserResponseDto } from '@/users/dto/user-response.dto';
-import { UserEntity } from '@/users/user.entity';
+import {
+  AuthIdentityEntity,
+  AuthProvider,
+} from '@/modules/user/infra/persistence/entities/auth-identity.orm.entity';
+import { UserResponseDto } from '@/modules/user/presentation/dto/user-response.dto';
+import { UserEntity } from '@/modules/user/infra/persistence/entities/user.orm.entity';
+import { AuthResponseDto } from '../domain/dto/auth-response.dto';
+import { RefreshTokenEntity } from '../domain/entities/refresh-token.orm.entity';
 import { AppleTokenVerifier } from './apple-token.verifier';
-import { AuthResponseDto } from './dto/auth-response.dto';
 import { GoogleTokenVerifier } from './google-token.verifier';
-import { RefreshTokenEntity } from './refresh-token.entity';
 import { expiresAtFromNow } from './token-duration';
 
 type ProviderProfile = {

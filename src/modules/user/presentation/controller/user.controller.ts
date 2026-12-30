@@ -1,24 +1,24 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser } from '@/auth/current-user.decorator';
-import { JwtAuthGuard } from '@/auth/jwt-auth.guard';
-import { UpdateProfileDto } from './dto/update-profile.dto';
-import { UserResponseDto } from './dto/user-response.dto';
-import { UserEntity } from './user.entity';
-import { UsersService } from './users.service';
+import { CurrentUser } from '@/modules/auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
+import { UserService } from '../../application/services/user.service';
+import { UserEntity } from '../../infra/persistence/entities/user.orm.entity';
+import { UpdateProfileDto } from '../dto/update-profile.dto';
+import { UserResponseDto } from '../dto/user-response.dto';
 
 @ApiTags('users')
 @ApiBearerAuth('JWT-auth')
 @UseGuards(JwtAuthGuard)
 @Controller('users')
-export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+export class UserController {
+  constructor(private readonly userService: UserService) {}
 
   @Get('me')
   @ApiOperation({ summary: 'Get the signed-in user profile' })
   @ApiOkResponse({ type: UserResponseDto })
   getMe(@CurrentUser() user: UserEntity): Promise<UserResponseDto> {
-    return this.usersService.getMe(user.id);
+    return this.userService.getMe(user.id);
   }
 
   @Patch('me')
@@ -28,6 +28,6 @@ export class UsersController {
     @CurrentUser() user: UserEntity,
     @Body() dto: UpdateProfileDto,
   ): Promise<UserResponseDto> {
-    return this.usersService.updateMe(user.id, dto);
+    return this.userService.updateMe(user.id, dto);
   }
 }

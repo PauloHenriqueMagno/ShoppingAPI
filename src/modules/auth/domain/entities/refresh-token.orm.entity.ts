@@ -6,7 +6,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { UserEntity } from '../users/user.entity';
+import { UserEntity } from '@/modules/user/infra/persistence/entities/user.orm.entity';
 
 @Entity('refresh_tokens')
 export class RefreshTokenEntity {
