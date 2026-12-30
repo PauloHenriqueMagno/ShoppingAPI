@@ -1,6 +1,6 @@
 # ShoppingAPI
 
-NestJS API for the shopping app. This first cut exposes a status route and Swagger, and connects to Postgres through TypeORM. There are no shopping features, entities, or migrations yet.
+NestJS API for the shopping app. It exposes health, Swagger, and the signed-in user profile. Google and Apple login land on a later branch.
 
 ## Stack
 
@@ -9,7 +9,7 @@ NestJS API for the shopping app. This first cut exposes a status route and Swagg
 - Swagger at `/api`
 - Docker Compose for local app + Postgres, and a separate deploy file for the homeserver
 
-Main configuration also loads JWT, throttle, Redis, cache, frontend, and Sentry values. Those providers are not wired yet.
+JWT is wired for bearer auth. Throttle, Redis, cache, and Sentry values still load without those providers.
 
 ## Run locally with Docker
 
@@ -32,10 +32,27 @@ Inside Compose the app uses `DB_HOST=postgres`. On the host, `.env` keeps `DB_HO
 
 Fill `.env` first, start Postgres (`docker compose up postgres`), then:
 
+On the host, set `DB_HOST=localhost` when `.env` uses the Compose hostname `postgres`.
+
 ```bash
 npm install
+npm run migration:run
 npm run start:dev
 ```
+
+Generate a migration after entity changes:
+
+```bash
+npm run migration:generate -- MigrationName
+```
+
+Review the generated file and remove unrelated changes before running it.
+
+## Profile
+
+`GET /users/me` and `PATCH /users/me` require `Authorization: Bearer <access token>`.
+
+`PATCH /users/me` accepts `name` and `email`. Email is trimmed, lowercased, and unique.
 
 ## Checks
 
@@ -85,3 +102,5 @@ Public and test stacks must use different `JWT_SECRET`, database passwords, and 
 ## Status
 
 `GET /health` returns `{ status, timestamp, uptime }`.
+
+`GET /users/me` returns `{ id, name, email }` for the signed-in user.

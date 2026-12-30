@@ -18,5 +18,6 @@ export const getSwaggerConfig = (serverUrl = 'http://localhost:3000') => {
       'JWT-auth',
     )
     .addTag('health', 'Application status')
+    .addTag('users', 'Signed-in user profile')
     .build();
 };
